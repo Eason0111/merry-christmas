@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>給你的驚喜 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   ✏️ 設定區：文字、名字、Email、圖片、選項都在這裡改
+   ===================================================================== */
+const CONFIG = {
+  // ---- 名字 ----
+  herName: "寶貝",                 // 她的稱呼
+  fromName: "承益",                // 你的署名
+
+  // ---- 收通知的 Gmail ----
+  myEmail: "eason930111@gmail.com",
+  emailSubject: "🎄 她選好拍立得了！",
+
+  // ---- 開場：星空禮物盒 ----
+  giftFrom: "✦ 來自星星的禮物 ✦",   // 禮物盒上方的小標
+  tapHint: "輕輕點一下，打開它",
+
+  // ---- 音樂 ----
+  // YouTube：填影片 ID（網址 watch?v= 後面那串）和開始秒數。
+  //   播放器會出現在禮物打開後的第一張卡片，畫面看得到時自動播放（iPhone 可能要她自己按播放）。
+  //   id 留空 "" 就改用下面的內建音樂盒。
+  youtube: { id: "C2O4F79DVU0", start: 14, title: "♫ 想放給你聽的歌" },
+  music: true,                      // 內建音樂盒《平安夜》（只在沒有設定 YouTube 時使用）
+
+  // ---- 打開禮物後：照片與信 ----
+  // 把照片放在跟 index.html 同一個資料夾，然後填檔名，例如 "us.jpg"
+  // 留空 "" 就會顯示預設的愛心圖案
+  coverPhoto: "",
+  coverCaption: "Merry Christmas ♡",
+  letter: [
+    "聖誕快樂！",
+    "我知道你一直很想要一個東西，",
+    "所以明年的生日禮物，",
+    "我想提早在今年送給你。",
+    "不過要讓你自己挑 ✨",
+  ],
+
+  // ---- 猜猜看 ----
+  guess: {
+    title: "先猜猜看，是什麼？",
+    sub: "猜錯會給你提示喔",
+    hints: [                         // 每猜錯一次給一個提示；提示用完再猜錯就直接揭曉
+      "它可以幫我們留下回憶 📸",
+      "按一下，馬上就拿得到",
+      "是富士的東西喔",
+    ],
+    keywords: ["拍立得", "instax", "相機", "富士", "fuji", "polaroid", "camera"], // 答案裡有這些字就算猜對
+    answer: "富士拍立得 instax mini 13",
+    rightMsg: "你也太懂我了吧！🥹",
+    wrongMsg: "嘿嘿，沒猜到也沒關係 🤭",
+    giveUp: "猜不到，直接告訴我 🙈",
+    next: "去挑顏色 🎨",
+  },
+
+  // ---- 相機顏色 ----
+  // img：想放真實產品照的話，填圖片檔名（例如 "pink.png"），留空就用畫的小相機
+  colors: [
+    { id: "white",  zh: "陶瓷白", en: "Clay White",    hex: "#efe8dc", img: "" },
+    { id: "pink",   zh: "蜜糖粉", en: "Candy Pink",    hex: "#f4b3c6", img: "" },
+    { id: "purple", zh: "夢幻紫", en: "Dreamy Purple", hex: "#c8b4e6", img: "" },
+    { id: "blue",   zh: "森林藍", en: "Frost Blue",    hex: "#a8c8ea", img: "" },
+    { id: "green",  zh: "珊瑚綠", en: "Lagoon Green",  hex: "#9ed6c1", img: "" },
+  ],
+
+  // ---- 底片數量（禮物的一部分）----
+  film: { step: 10, min: 10, max: 100, start: 20 },
+  filmHints: [                       // 張數 >= at 時顯示
+    { at: 10, text: "先拍拍看～" },
+    { at: 20, text: "剛剛好，夠我們去首爾拍一輪 📸" },
+    { at: 40, text: "要拍很多回憶的意思 🥰" },
+    { at: 70, text: "哇，要當專業攝影師了嗎！" },
+  ],
+
+  // ---- 保護套（加購，可以不要）----
+  caseNote: "保護套是加購的，要另外花錢，想要再選就好～",
+  // price：想顯示價格就填，例如 "約 NT$390"；留空就不顯示
+  caseOptions: [
+    { id: "none",    emoji: "🙆‍♀️", label: "不用，相機就好", desc: "不加購",              price: "" },
+    { id: "match",   emoji: "🎀", label: "加購同色保護套", desc: "跟相機同一個顏色",     price: "" },
+    { id: "crystal", emoji: "💎", label: "加購透明水晶殼", desc: "看得到相機原本的顏色", price: "" },
+  ],
+
+  // ---- 最後一頁 ----
+  doneTitle: "收到你的願望了",
+  doneMessage: [
+    "剩下的就交給我吧！",
+    "等它到了，我們一起拍好多好多照片。",
+    "Merry Christmas，愛你 ❤️",
+  ],
+};
+</script>
+
+<style>
+/* ============ 主題顏色（想換色改這裡） ============ */
+:root{
+  --bg-top:#6e1121;
+  --bg-bottom:#26070e;
+  --paper:#fff8ee;
+  --paper-edge:#f0e1ca;
+  --ink:#4a2a22;
+  --ink-soft:#8c6c60;
+  --gold:#d9b36f;
+  --gold-light:#f3cf7f;
+  --red:#b8263d;
+  --red-deep:#931a2e;
+  --green:#2a6544;
+  --radius:22px;
+}
+@property --c{syntax:"<color>";inherits:true;initial-value:#f4b3c6}
+
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  background:var(--bg-bottom);
+}
+body::before{ /* 聖誕紅背景（固定不跟著捲動） */
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255,205,140,.20), transparent 42%),
+    radial-gradient(circle at 88% 85%, rgba(255,170,110,.14), transparent 45%),
+    linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ============ 開場星空（只在第一頁出現） ============ */
+#night{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  transition:opacity 1.2s ease;
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(150,120,255,.38), transparent 55%),
+    radial-gradient(ellipse at 18% 85%, rgba(255,120,180,.20), transparent 50%),
+    linear-gradient(180deg,#070b26 0%,#19144a 55%,#3a1c50 100%);
+}
+body.day #night{opacity:0}
+.star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);animation:tw ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.shoot{
+  position:absolute;width:130px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,#fff,rgba(255,255,255,0));
+  animation:shoot 9s ease-in infinite;
+}
+@keyframes shoot{
+  0%{opacity:0;transform:rotate(-24deg) translateX(0)}
+  2%{opacity:1}
+  9%{opacity:0;transform:rotate(-24deg) translateX(-320px)}
+  100%{opacity:0;transform:rotate(-24deg) translateX(-320px)}
+}
+
+/* ============ 雪花 ============ */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.flake{
+  position:absolute;top:-6vh;color:#fff;user-select:none;
+  animation:fall linear infinite;
+  text-shadow:0 0 6px rgba(255,255,255,.6);
+}
+@keyframes fall{to{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
+
+/* ============ 頂部燈串 ============ */
+.lights{
+  position:fixed;top:0;left:0;right:0;height:40px;z-index:3;
+  display:flex;justify-content:space-around;align-items:flex-start;
+  padding:0 6px;pointer-events:none;
+}
+.lights::before{
+  content:"";position:absolute;left:-5%;right:-5%;top:-14px;height:30px;
+  border-bottom:2px solid rgba(40,25,20,.75);border-radius:0 0 50% 50%/0 0 100% 100%;
+}
+.bulb{
+  position:relative;width:10px;height:15px;border-radius:50% 50% 45% 45%;
+  margin-top:12px;animation:twinkle 2.4s ease-in-out infinite;
+}
+.bulb::before{content:"";position:absolute;top:-4px;left:2px;width:6px;height:5px;background:#3b2a22;border-radius:2px}
+.bulb:nth-child(even){margin-top:18px}
+.bulb:nth-child(4n+1){background:#ffd36b;box-shadow:0 0 12px 3px rgba(255,211,107,.7)}
+.bulb:nth-child(4n+2){background:#ff6b7f;box-shadow:0 0 12px 3px rgba(255,107,127,.7);animation-delay:.6s}
+.bulb:nth-child(4n+3){background:#7fe0a8;box-shadow:0 0 12px 3px rgba(127,224,168,.7);animation-delay:1.2s}
+.bulb:nth-child(4n){background:#8fc4ff;box-shadow:0 0 12px 3px rgba(143,196,255,.7);animation-delay:1.8s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ============ 音樂盒開關 ============ */
+.music-btn{
+  position:fixed;top:46px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font-size:18px;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;
+}
+.music-btn.show{display:block}
+.music-btn.off{opacity:.55}
+.music-btn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:2px;background:#fff;transform:rotate(-45deg)}
+
+/* ============ 版面 ============ */
+.app{
+  position:relative;z-index:2;max-width:460px;margin:0 auto;
+  padding:64px 18px 48px;min-height:100vh;
+}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.script{
+  font-family:"Great Vibes",cursive;color:var(--gold);
+  font-size:56px;line-height:1.1;text-align:center;
+  text-shadow:0 2px 16px rgba(0,0,0,.35);margin-bottom:10px;
+}
+.script.small{font-size:44px}
+
+.card{
+  position:relative;background:var(--paper);border-radius:var(--radius);
+  padding:26px 22px 24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.38), inset 0 0 0 1px var(--paper-edge);
+}
+.card::after{ /* 金色內框 */
+  content:"";position:absolute;inset:8px;border-radius:calc(var(--radius) - 6px);
+  border:1px dashed rgba(217,179,111,.55);pointer-events:none;
+}
+.card + .card{margin-top:18px}
+
+h2{
+  font-family:"Noto Serif TC",serif;font-weight:700;font-size:22px;
+  text-align:center;color:var(--red-deep);margin-bottom:6px;letter-spacing:.06em;
+}
+.sub{text-align:center;color:var(--ink-soft);font-size:14px;margin-bottom:18px}
+
+/* 步驟點點 */
+.steps{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.steps span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}
+.steps span.on{background:var(--gold);width:22px;border-radius:6px}
+
+/* ============ 按鈕 ============ */
+.btn{
+  display:block;width:100%;padding:15px 18px;border:none;border-radius:999px;
+  background:linear-gradient(135deg,#cf3550,var(--red-deep));
+  color:#fff;font-size:17px;font-weight:700;letter-spacing:.08em;
+  box-shadow:0 10px 22px rgba(147,26,46,.35);
+  transition:transform .15s, opacity .2s;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.ghost{
+  background:transparent;color:var(--ink-soft);box-shadow:none;
+  border:1.5px solid var(--paper-edge);font-weight:500;
+}
+.btn.small{width:auto;flex:none;padding:12px 22px;font-size:16px}
+.btn-row{display:flex;gap:10px;margin-top:20px}
+.btn-row .btn.ghost{flex:0 0 34%}
+.link-btn{
+  display:block;margin:12px auto 0;background:none;border:none;color:var(--ink-soft);
+  font-size:13.5px;text-decoration:underline;text-underline-offset:3px;
+}
+
+/* ============ 開場：禮物盒 ============ */
+.gift-from{
+  text-align:center;color:#f6e7c1;letter-spacing:.28em;font-size:14px;
+  font-family:"Noto Serif TC",serif;margin-bottom:4px;
+}
+.gift-stage{
+  position:relative;height:300px;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;outline:none;margin-bottom:22px;
+}
+.rays-wrap{
+  position:absolute;left:50%;bottom:58px;width:360px;height:360px;margin-left:-180px;
+  opacity:0;transform:scale(.3);transition:opacity .9s, transform 1s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.rays{
+  width:100%;height:100%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, rgba(255,226,150,0) 0 9deg, rgba(255,226,150,.30) 9deg 15deg);
+  -webkit-mask:radial-gradient(circle, #000 18%, transparent 68%);
+          mask:radial-gradient(circle, #000 18%, transparent 68%);
+  animation:spin 22s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{
+  position:absolute;left:50%;bottom:58px;width:190px;height:150px;margin-left:-95px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,232,170,.95), rgba(255,200,120,0) 70%);
+  opacity:0;transition:opacity .6s .15s;pointer-events:none;
+}
+.gift{position:relative;width:150px;height:140px;transform-origin:bottom center;animation:wiggle 2.8s ease-in-out infinite}
+@keyframes wiggle{
+  0%,68%,100%{transform:rotate(0)}
+  73%{transform:rotate(-5deg)} 78%{transform:rotate(5deg)}
+  83%{transform:rotate(-3deg)} 88%{transform:rotate(2deg)}
+}
+.box{
+  position:absolute;bottom:0;left:12px;width:126px;height:96px;border-radius:4px 4px 10px 10px;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--gold-light) 43% 57%, transparent 57%),
+    linear-gradient(160deg,#e0455f,#a01d34);
+  box-shadow:inset 0 -10px 0 rgba(0,0,0,.12), 0 18px 30px rgba(0,0,0,.45);
+}
+.lid{
+  position:absolute;bottom:90px;left:2px;width:146px;height:30px;border-radius:6px;z-index:2;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--gold-light) 43% 57%, transparent 57%),
+    linear-gradient(160deg,#ea5068,#b3223b);
+  box-shadow:0 6px 10px rgba(0,0,0,.22);
+  transition:transform 1s cubic-bezier(.3,1.3,.5,1), opacity .5s .6s;
+}
+.bow{position:absolute;left:50%;top:-2px;width:0;height:0}
+.bow i{position:absolute;bottom:0;width:42px;height:28px;border:7px solid var(--gold-light);border-radius:50%}
+.bow i:nth-child(1){right:-4px;transform:rotate(-24deg);transform-origin:right bottom}
+.bow i:nth-child(2){left:-4px;transform:rotate(24deg);transform-origin:left bottom}
+.bow b{position:absolute;left:-10px;bottom:-8px;width:20px;height:15px;background:#e7b955;border-radius:6px;box-shadow:0 2px 3px rgba(0,0,0,.15)}
+.tap-hint{
+  margin-top:20px;color:#f6e7c1;font-size:14px;letter-spacing:.16em;
+  animation:pulse 1.8s ease-in-out infinite;transition:opacity .4s;
+}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+.gift-stage.open{cursor:default}
+.gift-stage.open .gift{animation:none}
+.gift-stage.open .lid{transform:translate(-46px,-120px) rotate(-34deg);opacity:0}
+.gift-stage.open .rays-wrap{opacity:1;transform:scale(1)}
+.gift-stage.open .glow{opacity:1}
+.gift-stage.open .tap-hint{animation:none;opacity:0}
+
+.spark{
+  position:absolute;left:50%;color:#ffe08a;pointer-events:none;z-index:3;
+  text-shadow:0 0 8px rgba(255,220,130,.95);
+  animation:burst 1.5s cubic-bezier(.15,.7,.3,1) forwards;
+}
+@keyframes burst{
+  0%{transform:translate(-50%,0) scale(.3);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)), var(--dy)) scale(1) rotate(var(--r));opacity:0}
+}
+
+.intro-card{display:none}
+.intro-card.show{display:block;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
+
+/* ============ YouTube 歌曲卡 ============ */
+.song-title{text-align:center;font-family:"Noto Serif TC",serif;font-weight:700;color:var(--red-deep);margin-bottom:12px;letter-spacing:.08em}
+.yt{position:relative;width:100%;height:210px;border-radius:12px;overflow:hidden;background:#000}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ============ 拍立得照片 + 信 ============ */
+.instax{
+  width:178px;margin:-4px auto 20px;background:#fff;
+  padding:10px 10px 36px;border-radius:4px;transform:rotate(-3deg);
+  box-shadow:0 14px 30px rgba(0,0,0,.25);position:relative;
+}
+.instax .photo{
+  width:100%;aspect-ratio:46/62;border-radius:2px;overflow:hidden;
+  background:linear-gradient(160deg,#ffd8c2,#f39aa8 55%,#b8263d);
+  display:flex;align-items:center;justify-content:center;font-size:54px;
+}
+.instax .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.instax .caption{
+  position:absolute;left:0;right:0;bottom:8px;text-align:center;
+  font-family:"Great Vibes",cursive;font-size:21px;color:var(--ink);
+}
+.tape{
+  position:absolute;top:-12px;left:50%;width:70px;height:22px;
+  transform:translateX(-50%) rotate(4deg);
+  background:rgba(217,179,111,.55);border-radius:2px;
+}
+.letter{
+  font-family:"Noto Serif TC",serif;font-size:16px;line-height:2;
+  text-align:center;color:var(--ink);margin:4px 0 6px;
+}
+.letter .to{font-size:18px;font-weight:700;color:var(--red-deep);margin-bottom:6px}
+.sign{text-align:right;font-family:"Noto Serif TC",serif;color:var(--ink-soft);margin:10px 4px 4px}
+
+/* ============ 猜猜看 ============ */
+.hint-box div{
+  background:#fff4e2;border-radius:12px;padding:9px 12px;margin-bottom:8px;
+  font-size:14px;animation:fadeUp .5s both;
+}
+.guess-row{display:flex;gap:8px}
+.guess-row input{
+  flex:1;min-width:0;border:2px solid #f2e6d3;border-radius:999px;padding:12px 16px;
+  font-size:16px;font-family:inherit;color:var(--ink);background:#fff;outline:none;
+}
+.guess-row input:focus{border-color:var(--gold)}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.guess-feedback{min-height:22px;text-align:center;font-size:14.5px;color:var(--red-deep);margin:12px 0 4px;font-weight:500}
+.reveal{position:relative;text-align:center;animation:fadeUp .8s both}
+.reveal .cam{transform:scale(1.35);margin:34px auto 38px;transition:--c .6s ease}
+.reveal-label{font-size:13px;color:var(--ink-soft);letter-spacing:.4em}
+.reveal-name{font-family:"Noto Serif TC",serif;font-size:23px;font-weight:700;color:var(--red-deep);margin:6px 0 8px;line-height:1.4}
+.reveal-msg{color:var(--green);margin-bottom:20px;font-weight:500}
+
+/* ============ 選顏色 ============ */
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.colors .color-card:last-child:nth-child(odd){grid-column:1/-1;max-width:50%;justify-self:center;width:100%}
+.color-card{
+  position:relative;background:#fff;border:2px solid #f2e6d3;border-radius:18px;
+  padding:14px 8px 12px;text-align:center;transition:all .2s;color:var(--ink);
+}
+.color-card.selected{
+  border-color:var(--gold);transform:translateY(-3px);
+  box-shadow:0 0 0 4px rgba(217,179,111,.28),0 10px 20px rgba(0,0,0,.08);
+}
+.color-card .check{
+  position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:14px;line-height:24px;
+  transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);
+}
+.color-card.selected .check{transform:scale(1)}
+.color-card .zh{font-weight:700;font-size:15px}
+.color-card .en{font-size:11px;color:var(--ink-soft);letter-spacing:.04em}
+.color-card .prod-img{height:112px;width:100%;object-fit:contain;margin-bottom:6px}
+
+/* 畫出來的小相機 */
+.cam{
+  --c:#f4b3c6;
+  width:86px;height:98px;margin:2px auto 10px;border-radius:26px;position:relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.045) 0 1px, transparent 1px 16px),
+    var(--c);
+  box-shadow:inset -6px -8px 0 rgba(0,0,0,.07), inset 5px 6px 0 rgba(255,255,255,.4), 0 8px 14px rgba(0,0,0,.12);
+}
+.cam .lens{
+  position:absolute;left:50%;top:34px;width:54px;height:54px;transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle, #2b2b33 0 26%, #5a5a66 27% 34%, #f3f0ea 35% 58%, rgba(0,0,0,.12) 59% 63%, var(--c) 64%);
+  box-shadow:0 3px 6px rgba(0,0,0,.15);
+}
+.cam .flash{position:absolute;top:10px;right:11px;width:22px;height:13px;border-radius:5px;background:linear-gradient(#fff,#e4e4e4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.cam .vf{position:absolute;top:11px;left:13px;width:13px;height:11px;border-radius:4px;background:#2b2b33}
+.cam .logo{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:7px;letter-spacing:.12em;color:rgba(0,0,0,.35);font-weight:700}
+
+/* ============ 底片 + 加購 ============ */
+.section-title{font-weight:700;font-size:15px;margin:4px 0 10px;display:flex;align-items:center;gap:6px}
+.section-note{font-size:13px;color:var(--ink-soft);margin:-4px 0 10px;line-height:1.6}
+.gift-badge{font-size:11px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:2px 8px;margin-left:4px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:#fff;border:2px solid #f2e6d3;border-radius:16px;
+  padding:12px 14px;margin-bottom:10px;transition:all .2s;color:var(--ink);
+}
+.opt .emoji{font-size:24px;width:32px;text-align:center}
+.opt .txt{flex:1}
+.opt .txt b{display:block;font-size:15px}
+.opt .txt small{color:var(--ink-soft);font-size:12.5px}
+.opt .price{font-size:12.5px;color:var(--red-deep);font-weight:700;white-space:nowrap}
+.opt .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);flex:none;position:relative}
+.opt.selected{border-color:var(--gold);background:#fffaf0}
+.opt.selected .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--red)}
+
+.stepper{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#fff;border:2px solid #f2e6d3;border-radius:16px;padding:10px 12px;
+}
+.stepper button{
+  width:46px;height:46px;border-radius:50%;border:none;
+  background:var(--green);color:#fff;font-size:24px;line-height:1;
+}
+.stepper button:disabled{opacity:.3}
+.stepper .val{text-align:center}
+.stepper .val b{font-size:30px;color:var(--red-deep);font-family:"Noto Serif TC",serif}
+.stepper .val small{display:block;color:var(--ink-soft);font-size:12px}
+.hint{text-align:center;color:var(--green);font-size:14px;margin:10px 0 18px;min-height:20px;font-weight:500}
+
+textarea{
+  width:100%;min-height:82px;resize:vertical;border-radius:14px;
+  border:2px solid #f2e6d3;background:#fff;padding:12px;
+  font-family:inherit;font-size:15px;color:var(--ink);outline:none;
+}
+textarea:focus{border-color:var(--gold)}
+
+/* ============ 確認（禮物吊牌） ============ */
+.tag{
+  background:#fff;border-radius:16px;padding:18px 16px;border:2px dashed var(--gold);
+  position:relative;margin-top:8px;
+}
+.tag::before{
+  content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  width:18px;height:18px;border-radius:50%;background:var(--paper);border:2px solid var(--gold);
+}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #f3e8d8;gap:12px}
+.row:last-child{border-bottom:none}
+.row .k{color:var(--ink-soft);font-size:14px;flex:none}
+.row .v{font-weight:700;text-align:right;display:flex;align-items:center;gap:8px;word-break:break-all}
+.swatch{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
+
+/* ============ 最後一頁 ============ */
+.done-stage{position:relative;height:190px;margin:6px 0 10px}
+.done-stage .cam{position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(1.25);transform-origin:bottom center;z-index:2}
+.print{
+  position:absolute;left:50%;bottom:70px;width:62px;height:82px;margin-left:-31px;
+  background:#fff;border-radius:3px;padding:5px 5px 16px;z-index:1;
+  box-shadow:0 6px 14px rgba(0,0,0,.18);
+  animation:eject 1.6s .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.print div{width:100%;height:100%;background:linear-gradient(160deg,#ffd8c2,#f39aa8 60%,#b8263d);display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:1px}
+@keyframes eject{from{transform:translateY(60px) rotate(0)}to{transform:translateY(-34px) rotate(6deg)}}
+
+.fallback{
+  margin-top:18px;padding:14px;border-radius:14px;background:#fff4e2;
+  font-size:13.5px;line-height:1.7;color:var(--ink);display:none;
+}
+.fallback a{color:var(--red-deep);font-weight:700}
+
+.footer-note{text-align:center;color:rgba(255,255,255,.55);font-size:12px;margin-top:18px}
+
+@media (prefers-reduced-motion:reduce){
+  .flake,.bulb,.print,.star,.shoot,.gift,.rays,.tap-hint{animation:none}
+}
+</style>
+</head>
+
+<body>
+<div id="night"></div>
+<div id="snow"></div>
+<div class="lights" id="lights"></div>
+<button class="music-btn" id="musicBtn" aria-label="音樂開關">♫</button>
+
+<main class="app">
+
+  <!-- ========== 第 0 頁：禮物盒 → 歌 → 信 → 猜猜看 ========== -->
+  <section class="page active" id="p-intro">
+    <div class="script">Merry Christmas</div>
+    <p class="gift-from" id="giftFrom"></p>
+
+    <div class="gift-stage" id="giftStage" role="button" tabindex="0" aria-label="打開禮物">
+      <div class="rays-wrap"><div class="rays"></div></div>
+      <div class="glow"></div>
+      <div class="gift">
+        <div class="lid"><div class="bow"><i></i><i></i><b></b></div></div>
+        <div class="box"></div>
+      </div>
+      <div class="tap-hint" id="tapHint"></div>
+    </div>
+
+    <!-- YouTube 歌曲卡（沒設定 YouTube 就不會出現） -->
+    <div class="card intro-card" id="songCard">
+      <div class="song-title" id="songTitle"></div>
+      <div class="yt"><div id="ytPlayer"></div></div>
+    </div>
+
+    <!-- 信 -->
+    <div class="card intro-card" id="introCard">
+      <div class="instax">
+        <div class="tape"></div>
+        <div class="photo" id="coverPhoto">♡</div>
+        <div class="caption" id="coverCaption"></div>
+      </div>
+      <div class="letter" id="letter"></div>
+      <div class="sign" id="sign"></div>
+    </div>
+
+    <!-- 猜猜看 -->
+    <div class="card intro-card" id="guessCard">
+      <div id="guessArea">
+        <h2 id="guessTitle"></h2>
+        <p class="sub" id="guessSub"></p>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="guess-row">
+          <input id="guessInput" type="text" placeholder="我猜是…" autocomplete="off" enterkeyhint="done">
+          <button class="btn small" id="guessBtn" type="button">猜！</button>
+        </div>
+        <div class="guess-feedback" id="guessFeedback"></div>
+        <button class="link-btn" id="giveUpBtn" type="button"></button>
+      </div>
+      <div class="reveal" id="reveal" hidden>
+        <div class="cam" id="revealCam"><div class="vf"></div><div class="flash"></div><div class="lens"></div><div class="logo">instax</div></div>
+        <div class="reveal-label">答案是</div>
+        <div class="reveal-name" id="revealName"></div>
+        <p class="reveal-msg" id="revealMsg"></p>
+        <button class="btn" id="toColorBtn" type="button" onclick="go('p-color')"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 1 頁：選顏色 ========== -->
+  <section class="page" id="p-color">
+    <div class="steps"><span class="on"></span><span></span><span></span></div>
+    <div class="card">
+      <h2>挑一個你喜歡的顏色</h2>
+      <p class="sub">每一台都很可愛，選你最想帶出門的那個</p>
+      <div class="colors" id="colorGrid"></div>
+      <div class="btn-row">
+        <button class="btn ghost" onclick="go('p-intro')">上一步</button>
+        <button class="btn" id="colorNext" disabled onclick="go('p-addon')">下一步</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 2 頁：底片 + 加購保護套 ========== -->
+  <section class="page" id="p-addon">
+    <div class="steps"><span></span><span class="on"></span><span></span></div>
+    <div class="card">
+      <h2>再決定一點小細節</h2>
+      <p class="sub">相機和底片是我送你的禮物 🤍</p>
+
+      <div class="section-title">🎞️ 底片要幾張？<span class="gift-badge">我送</span></div>
+      <div class="stepper">
+        <button id="filmMinus" aria-label="減少">−</button>
+        <div class="val"><b id="filmVal">20</b> 張<small id="filmSub"></small></div>
+        <button id="filmPlus" aria-label="增加">+</button>
+      </div>
+      <div class="hint" id="filmHint"></div>
+
+      <div class="section-title">🎀 要不要加購保護套？</div>
+      <p class="section-note" id="caseNote"></p>
+      <div id="caseList"></div>
+
+      <div class="section-title" style="margin-top:16px">💌 還有什麼想跟我說的？（選填）</div>
+      <textarea id="note" placeholder="想要的底片花樣、想一起拍的地方……都可以寫"></textarea>
+
+      <div class="btn-row">
+        <button class="btn ghost" onclick="go('p-color')">上一步</button>
+        <button class="btn" id="addonNext" disabled onclick="go('p-confirm')">下一步</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 3 頁：確認 ========== -->
+  <section class="page" id="p-confirm">
+    <div class="steps"><span></span><span></span><span class="on"></span></div>
+    <div class="card">
+      <h2>這是你的聖誕願望</h2>
+      <p class="sub">確認一下，沒問題就送出吧</p>
+      <div class="tag" id="summary"></div>
+      <div class="btn-row">
+        <button class="btn ghost" onclick="go('p-addon')">修改</button>
+        <button class="btn" id="sendBtn" onclick="submitWish()">送出願望 ✨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 4 頁：完成 ========== -->
+  <section class="page" id="p-done">
+    <div class="script small">Thank you</div>
+    <div class="card">
+      <div class="done-stage">
+        <div class="print"><div>❤️</div></div>
+        <div class="cam" id="doneCam"><div class="vf"></div><div class="flash"></div><div class="lens"></div><div class="logo">instax</div></div>
+      </div>
+      <h2 id="doneTitle"></h2>
+      <div class="letter" id="doneMsg"></div>
+      <div class="fallback" id="fallback"></div>
+    </div>
+    <p class="footer-note">🎄 Merry Christmas 🎄</p>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================================
+   程式區（一般不用改）
+   ===================================================================== */
+const state = { color: null, case: null, film: CONFIG.film.start, note: "", guesses: [], guessedRight: false };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const YT_ON = !!(CONFIG.youtube && CONFIG.youtube.id);
+let giftOpened = false;
+
+/* ---- 星空、雪花、燈串 ---- */
+(function decorate(){
+  const sky = $("night");
+  const starCount = window.innerWidth < 600 ? 80 : 130;
+  for (let i = 0; i < starCount; i++) {
+    const s = document.createElement("i");
+    s.className = "star";
+    const size = Math.random() < 0.12 ? 3 : 1 + Math.random() * 1.6;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 85 + "%";
+    s.style.animationDuration = (2 + Math.random() * 4) + "s";
+    s.style.animationDelay = (-Math.random() * 6) + "s";
+    sky.appendChild(s);
+  }
+  for (let i = 0; i < 3; i++) {
+    const sh = document.createElement("b");
+    sh.className = "shoot";
+    sh.style.top = (8 + Math.random() * 35) + "%";
+    sh.style.left = (55 + Math.random() * 40) + "%";
+    sh.style.animationDelay = (1 + i * 3.1) + "s";
+    sky.appendChild(sh);
+  }
+  const n = REDUCE ? 0 : (window.innerWidth < 600 ? 34 : 55);
+  const snow = $("snow");
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "flake";
+    s.textContent = Math.random() < 0.3 ? "❄" : "●";
+    const big = s.textContent === "❄";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = (big ? 10 + Math.random() * 10 : 3 + Math.random() * 5) + "px";
+    s.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+    s.style.animationDuration = (9 + Math.random() * 12) + "s";
+    s.style.animationDelay = (-Math.random() * 20) + "s";
+    s.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+    snow.appendChild(s);
+  }
+  const lights = $("lights");
+  const count = Math.max(10, Math.round(window.innerWidth / 34));
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement("span");
+    b.className = "bulb";
+    lights.appendChild(b);
+  }
+})();
+
+/* ---- 星星爆開特效 ---- */
+function burst(container, bottomPx, count){
+  if (REDUCE) return;
+  const glyphs = ["✦", "★", "✧", "✦", "❄"];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = glyphs[i % glyphs.length];
+    const ang = (-165 + Math.random() * 150) * Math.PI / 180;
+    const dist = 70 + Math.random() * 120;
+    s.style.bottom = bottomPx + "px";
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    s.style.setProperty("--r", (Math.random() * 360) + "deg");
+    s.style.fontSize = (10 + Math.random() * 14) + "px";
+    s.style.animationDelay = (Math.random() * 0.25) + "s";
+    container.appendChild(s);
+    setTimeout(() => s.remove(), 2200);
+  }
+}
+
+/* ---- YouTube 播放器（必須看得到才播放）---- */
+let ytPlayer = null, ytReady = false, ytWant = false, ytAutoDone = false;
+function ytPlay(){ ytWant = true; if (ytReady) { try { ytPlayer.playVideo(); } catch (e) {} } }
+function ytPause(){ ytWant = false; if (ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} } }
+if (YT_ON) {
+  $("songTitle").textContent = CONFIG.youtube.title;
+  window.onYouTubeIframeAPIReady = () => {
+    ytPlayer = new YT.Player("ytPlayer", {
+      videoId: CONFIG.youtube.id,
+      width: "100%", height: "100%",
+      playerVars: { start: CONFIG.youtube.start || 0, playsinline: 1, rel: 0 },
+      events: { onReady: () => { ytReady = true; if (ytWant) ytPlayer.playVideo(); } },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  // 播放器超過一半出現在畫面上時，自動播放一次
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting && en.intersectionRatio >= 0.5 && giftOpened && !ytAutoDone) {
+          ytAutoDone = true; ytPlay();
+        }
+      });
+    }, { threshold: [0.5] }).observe($("songCard"));
+  }
+} else {
+  $("songCard").remove();
+}
+
+/* ---- 內建音樂盒：《平安夜》（Franz Gruber, 1818，公版）---- */
+const Music = (() => {
+  const E = 0.26; // 一個八分音符幾秒（數字越大越慢）
+  const melody = [
+    [67,3],[69,1],[67,2],[64,6],  [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[71,6],         [72,4],[72,2],[67,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[77,3],[74,1],[71,2],  [72,6],[76,6],
+    [72,3],[67,1],[64,2],[67,3],[65,1],[62,2],  [60,12],
+  ];
+  const chords = "C C C C G G C C F F C C F F C C G G C C C G C C".split(" ");
+  const bass = { C: [48, 55], G: [43, 50], F: [41, 48] };
+  let ctx = null, out = null, playing = false, timer = null;
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function tone(freq, t, dur, vol, type, dest){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function chime(m, t, dest){
+    const f = hz(m);
+    tone(f,     t, 1.9, 0.20, "sine", dest);
+    tone(f * 2, t, 0.9, 0.07, "sine", dest);
+    tone(f * 3, t, 0.35, 0.025, "sine", dest);
+  }
+  function playOnce(t0, dest){
+    let t = t0;
+    for (const [m, len] of melody) { chime(m, t, dest); t += len * E; }
+    chords.forEach((c, i) => {
+      const bt = t0 + i * 6 * E;
+      tone(hz(bass[c][0]), bt, 1.4, 0.07, "triangle", dest);
+      tone(hz(bass[c][1]), bt + 3 * E, 1.0, 0.05, "triangle", dest);
+    });
+    return t - t0;
+  }
+  function loop(){
+    if (!playing) return;
+    const len = playOnce(ctx.currentTime + 0.1, out.input);
+    timer = setTimeout(loop, (len + 1.6) * 1000);
+  }
+  function start(){
+    if (!CONFIG.music) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ctx) ctx = new AC();
+    ctx.resume();
+    const input = ctx.createGain();
+    const master = ctx.createGain(); master.gain.value = 0.9;
+    const delay = ctx.createDelay(); delay.delayTime.value = 0.3;
+    const fb = ctx.createGain(); fb.gain.value = 0.3;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400;
+    const wet = ctx.createGain(); wet.gain.value = 0.45;
+    input.connect(master);
+    input.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(wet); wet.connect(master);
+    master.connect(ctx.destination);
+    out = { input, master };
+    playing = true;
+    loop();
+    $("musicBtn").classList.add("show");
+    $("musicBtn").classList.remove("off");
+  }
+  function stop(){
+    playing = false;
+    clearTimeout(timer);
+    if (out) {
+      const m = out.master;
+      m.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+      setTimeout(() => m.disconnect(), 500);
+      out = null;
+    }
+    $("musicBtn").classList.add("off");
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (playing) ctx.resume();
+  });
+  return { start, stop, toggle(){ playing ? stop() : start(); } };
+})();
+$("musicBtn").onclick = () => Music.toggle();
+
+/* ---- 開場：打開禮物盒 ---- */
+(function setupGift(){
+  $("giftFrom").textContent = CONFIG.giftFrom;
+  $("tapHint").textContent = CONFIG.tapHint;
+  const stage = $("giftStage");
+  function open(){
+    if (giftOpened) return;
+    giftOpened = true;
+    stage.classList.add("open");
+    if (!YT_ON) Music.start();
+    burst(stage, 110, 26);
+    const cards = ["songCard", "introCard", "guessCard"].map($).filter(Boolean);
+    setTimeout(() => {
+      cards.forEach(c => c.classList.add("show"));
+      cards[0].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+    }, REDUCE ? 0 : 1300);
+  }
+  stage.addEventListener("click", open);
+  stage.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+})();
+
+/* ---- 小相機 HTML ---- */
+function camHTML(hex){
+  return `<div class="cam" style="--c:${hex}"><div class="vf"></div><div class="flash"></div><div class="lens"></div><div class="logo">instax</div></div>`;
+}
+
+/* ---- 信 ---- */
+(function fillIntro(){
+  if (CONFIG.coverPhoto) {
+    $("coverPhoto").innerHTML = `<img src="${esc(CONFIG.coverPhoto)}" alt="">`;
+  }
+  $("coverCaption").textContent = CONFIG.coverCaption;
+  $("letter").innerHTML =
+    `<div class="to">給 ${esc(CONFIG.herName)}</div>` +
+    CONFIG.letter.map(l => `<div>${esc(l)}</div>`).join("");
+  $("sign").textContent = "— " + CONFIG.fromName;
+})();
+
+/* ---- 猜猜看 ---- */
+(function setupGuess(){
+  const G = CONFIG.guess;
+  $("guessTitle").textContent = G.title;
+  $("guessSub").textContent = G.sub;
+  $("giveUpBtn").textContent = G.giveUp;
+  $("revealName").textContent = G.answer;
+  $("toColorBtn").textContent = G.next;
+  const wrongLines = ["不是喔～", "還差一點！", "再想想看～"];
+  let wrong = 0, revealed = false, cycle = null;
+
+  function isRight(txt){
+    const t = txt.toLowerCase().replace(/\s+/g, "");
+    return G.keywords.some(k => t.includes(k.toLowerCase()));
+  }
+  function reveal(right){
+    if (revealed) return;
+    revealed = true;
+    state.guessedRight = right;
+    $("guessArea").hidden = true;
+    $("reveal").hidden = false;
+    $("revealMsg").textContent = right ? G.rightMsg : G.wrongMsg;
+    let i = 0;
+    const cam = $("revealCam");
+    cam.style.setProperty("--c", CONFIG.colors[0].hex);
+    cycle = setInterval(() => {
+      i = (i + 1) % CONFIG.colors.length;
+      cam.style.setProperty("--c", CONFIG.colors[i].hex);
+    }, 900);
+    burst($("reveal"), 150, 22);
+    $("guessCard").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+  }
+  function submitGuess(){
+    const input = $("guessInput");
+    const txt = input.value.trim();
+    if (!txt) {
+      input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+      return;
+    }
+    state.guesses.push(txt);
+    input.value = "";
+    if (isRight(txt)) { reveal(true); return; }
+    wrong++;
+    if (wrong > G.hints.length) { reveal(false); return; }
+    $("guessFeedback").textContent = `${wrongLines[(wrong - 1) % wrongLines.length]}給你一個提示 👇`;
+    const h = document.createElement("div");
+    h.textContent = `💡 提示 ${wrong}：${G.hints[wrong - 1]}`;
+    $("hintBox").appendChild(h);
+  }
+  $("guessBtn").onclick = submitGuess;
+  $("guessInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitGuess(); } });
+  $("giveUpBtn").onclick = () => reveal(false);
+})();
+
+/* ---- 顏色 ---- */
+(function buildColors(){
+  $("colorGrid").innerHTML = CONFIG.colors.map(c => `
+    <button class="color-card" data-id="${c.id}" type="button">
+      <span class="check">✓</span>
+      ${c.img ? `<img class="prod-img" src="${esc(c.img)}" alt="${esc(c.zh)}">` : camHTML(c.hex)}
+      <div class="zh">${esc(c.zh)}</div>
+      <div class="en">${esc(c.en)}</div>
+    </button>`).join("");
+  $("colorGrid").querySelectorAll(".color-card").forEach(el => {
+    el.addEventListener("click", () => {
+      $("colorGrid").querySelectorAll(".color-card").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      state.color = CONFIG.colors.find(c => c.id === el.dataset.id);
+      $("colorNext").disabled = false;
+    });
+  });
+})();
+
+/* ---- 保護套（加購） ---- */
+(function buildCases(){
+  $("caseNote").textContent = CONFIG.caseNote;
+  $("caseList").innerHTML = CONFIG.caseOptions.map(o => `
+    <button class="opt" data-id="${o.id}" type="button">
+      <span class="emoji">${o.emoji}</span>
+      <span class="txt"><b>${esc(o.label)}</b><small>${esc(o.desc)}</small></span>
+      ${o.price ? `<span class="price">${esc(o.price)}</span>` : ""}
+      <span class="radio"></span>
+    </button>`).join("");
+  $("caseList").querySelectorAll(".opt").forEach(el => {
+    el.addEventListener("click", () => {
+      $("caseList").querySelectorAll(".opt").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      state.case = CONFIG.caseOptions.find(o => o.id === el.dataset.id);
+      $("addonNext").disabled = false;
+    });
+  });
+})();
+
+/* ---- 底片數量 ---- */
+function renderFilm(){
+  const f = CONFIG.film;
+  $("filmVal").textContent = state.film;
+  $("filmSub").textContent = `共 ${state.film / 10} 捲（每捲 10 張）`;
+  $("filmMinus").disabled = state.film <= f.min;
+  $("filmPlus").disabled = state.film >= f.max;
+  const hint = [...CONFIG.filmHints].reverse().find(h => state.film >= h.at);
+  $("filmHint").textContent = hint ? hint.text : "";
+}
+$("filmMinus").onclick = () => { state.film = Math.max(CONFIG.film.min, state.film - CONFIG.film.step); renderFilm(); };
+$("filmPlus").onclick  = () => { state.film = Math.min(CONFIG.film.max, state.film + CONFIG.film.step); renderFilm(); };
+renderFilm();
+
+/* ---- 文字版結果 ---- */
+function caseText(){
+  if (!state.case) return "";
+  if (state.case.id === "none") return "不加購";
+  return state.case.id === "match" ? `${state.case.label}（${state.color.zh}）` : state.case.label;
+}
+function filmText(){ return `${state.film} 張`; }
+
+/* ---- 換頁 ---- */
+function go(id){
+  if (id === "p-confirm") {
+    state.note = $("note").value.trim();
+    $("summary").innerHTML = `
+      <div class="row"><span class="k">相機顏色</span><span class="v"><span class="swatch" style="background:${state.color.hex}"></span>${esc(state.color.zh)}</span></div>
+      <div class="row"><span class="k">底片（禮物）</span><span class="v">${esc(filmText())}</span></div>
+      <div class="row"><span class="k">保護套</span><span class="v">${esc(caseText())}</span></div>
+      ${state.note ? `<div class="row"><span class="k">想說的話</span><span class="v" style="font-weight:500">${esc(state.note)}</span></div>` : ""}`;
+  }
+  if (id !== "p-intro" && YT_ON) ytPause();   // 離開第一頁時播放器看不到了，所以暫停
+  document.body.classList.toggle("day", id !== "p-intro");
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---- 送出：寄到 Gmail（使用 FormSubmit 免費服務）---- */
+async function submitWish(){
+  const btn = $("sendBtn");
+  btn.disabled = true;
+  btn.textContent = "寄送中…";
+
+  const payload = {
+    "她猜的答案": state.guesses.length ? state.guesses.join("、") : "（沒猜，直接看答案）",
+    "猜對了嗎": state.guessedRight ? "猜對了 🎉" : "沒猜到",
+    "相機顏色": `${state.color.zh}（${state.color.en}）`,
+    "底片": filmText(),
+    "保護套": caseText(),
+    "她想說的話": state.note || "（沒有留言）",
+    "選擇時間": new Date().toLocaleString("zh-TW"),
+    _subject: CONFIG.emailSubject,
+    _template: "table",
+    _captcha: "false",
+  };
+
+  let ok = false;
+  try {
+    if (!CONFIG.myEmail || CONFIG.myEmail.includes("你的帳號")) throw new Error("還沒設定 Email");
+    const res = await fetch(`https://formsubmit.co/ajax/${CONFIG.myEmail}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    ok = res.ok && String(data.success) === "true";
+    if (!ok) console.warn("FormSubmit 回應：", data);
+  } catch (e) {
+    console.warn("寄送失敗：", e);
+  }
+
+  showDone(ok, payload);
+}
+
+function showDone(ok, payload){
+  $("doneCam").style.setProperty("--c", state.color.hex);
+  $("doneTitle").textContent = CONFIG.doneTitle;
+  $("doneMsg").innerHTML = CONFIG.doneMessage.map(l => `<div>${esc(l)}</div>`).join("");
+
+  if (!ok) {
+    // 沒寄出去：請她截圖這頁傳給你（不假裝已經寄出）
+    $("doneTitle").textContent = "最後一步 📸";
+    const rows = Object.entries(payload).filter(([k]) => !k.startsWith("_") && k !== "選擇時間")
+      .map(([k, v]) => `<div>${esc(k)}：<b>${esc(v)}</b></div>`).join("");
+    $("fallback").style.display = "block";
+    $("fallback").innerHTML =
+      `把這頁截圖傳給${esc(CONFIG.fromName)}，他就知道你選了什麼囉！<div style="margin-top:8px">${rows}</div>`;
+  }
+  go("p-done");
+}
+</script>
+</body>
+</html>
