@@ -20,6 +20,9 @@ const CONFIG = {
   // ---- 收通知的 Gmail ----
   myEmail: "eason930111@gmail.com",
   emailSubject: "🎄 她選好拍立得了！",
+  // 寄信方式：填上 Google Apps Script 的網頁應用程式網址（…/exec）就用你自己的 Gmail 寄給自己（最穩）
+  // 留空 "" 就改用 FormSubmit
+  gasUrl: "https://script.google.com/macros/s/AKfycbzqiJiZ9No6QXIQtQ3s6Zfd4om_0p7S9eN9mgJPH5wTBMU-QvtYLtseySeVDZ3N7BoO8g/exec",
 
   // ---- 開場：星空禮物盒 ----
   giftFrom: "✦ 來自星星的禮物 ✦",   // 禮物盒上方的小標
@@ -1019,37 +1022,43 @@ async function submitWish(){
     _captcha: "false",
   };
 
-  let ok = false;
+  let ok = false, why = "";
   try {
-    if (!CONFIG.myEmail || CONFIG.myEmail.includes("你的帳號")) throw new Error("還沒設定 Email");
-    const res = await fetch(`https://formsubmit.co/ajax/${CONFIG.myEmail}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    ok = res.ok && String(data.success) === "true";
-    if (!ok) console.warn("FormSubmit 回應：", data);
+    if (CONFIG.gasUrl) {
+      // Google Apps Script：用純文字送出，避免瀏覽器的跨網域預檢
+      const res = await fetch(CONFIG.gasUrl, { method: "POST", body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => ({}));
+      ok = res.ok && String(data.success) === "true";
+      if (!ok) why = `Apps Script HTTP ${res.status}：${data.error || JSON.stringify(data)}`;
+    } else {
+      if (!CONFIG.myEmail || CONFIG.myEmail.includes("你的帳號")) throw new Error("還沒設定 Email");
+      const res = await fetch(`https://formsubmit.co/ajax/${CONFIG.myEmail}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      ok = res.ok && String(data.success) === "true";
+      if (!ok) why = `FormSubmit HTTP ${res.status}：${data.message || JSON.stringify(data)}`;
+    }
   } catch (e) {
-    console.warn("寄送失敗：", e);
+    why = `連線失敗：${e.message}（在 Claude 的預覽或發布頁面一定會這樣，請用 GitHub 網址測試）`;
   }
+  if (!ok) console.warn("寄送失敗 →", why);
 
-  showDone(ok, payload);
+  showDone(ok, why);
 }
 
-function showDone(ok, payload){
+/* 測試模式：網址最後加上 #test（例如 …/merry-christmas/#test），寄送失敗時會把原因顯示在最後一頁 */
+const TEST_MODE = location.hash === "#test";
+
+function showDone(ok, why){
   $("doneCam").style.setProperty("--c", state.color.hex);
   $("doneTitle").textContent = CONFIG.doneTitle;
   $("doneMsg").innerHTML = CONFIG.doneMessage.map(l => `<div>${esc(l)}</div>`).join("");
-
-  if (!ok) {
-    // 沒寄出去：請她截圖這頁傳給你（不假裝已經寄出）
-    $("doneTitle").textContent = "最後一步 📸";
-    const rows = Object.entries(payload).filter(([k]) => !k.startsWith("_") && k !== "選擇時間")
-      .map(([k, v]) => `<div>${esc(k)}：<b>${esc(v)}</b></div>`).join("");
+  if (TEST_MODE) {
     $("fallback").style.display = "block";
-    $("fallback").innerHTML =
-      `把這頁截圖傳給${esc(CONFIG.fromName)}，他就知道你選了什麼囉！<div style="margin-top:8px">${rows}</div>`;
+    $("fallback").textContent = ok ? "（測試模式）✅ 寄送成功，去 Gmail 看看" : `（測試模式）❌ ${why}`;
   }
   go("p-done");
 }
