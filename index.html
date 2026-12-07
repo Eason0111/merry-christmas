@@ -25,12 +25,12 @@ const CONFIG = {
   giftFrom: "✦ 來自星星的禮物 ✦",   // 禮物盒上方的小標
   tapHint: "輕輕點一下，打開它",
 
-  // ---- 音樂 ----
-  // YouTube：填影片 ID（網址 watch?v= 後面那串）和開始秒數。
-  //   播放器會出現在禮物打開後的第一張卡片，畫面看得到時自動播放（iPhone 可能要她自己按播放）。
-  //   id 留空 "" 就改用下面的內建音樂盒。
-  youtube: { id: "C2O4F79DVU0", start: 14, title: "♫ 想放給你聽的歌" },
-  music: true,                      // 內建音樂盒《平安夜》（只在沒有設定 YouTube 時使用）
+  // ---- 背景音樂 ----
+  // 打開禮物後開始播，換頁也不會停，從頭到尾都聽得到，畫面上不會出現播放器。
+  // 內建音樂盒輪流播《平安夜》(1818) 和《Jingle Bells》(1857)，兩首都是公版老歌。
+  music: false,                     // 不要音樂改成 false
+  musicVolume: 0.9,                 // 音量 0 ~ 1
+  showMusicButton: false,           // 右上角的小靜音鈕；不想顯示改成 false
 
   // ---- 打開禮物後：照片與信 ----
   // 把照片放在跟 index.html 同一個資料夾，然後填檔名，例如 "us.jpg"
@@ -208,7 +208,8 @@ body.day #night{opacity:0}
   padding:64px 18px 48px;min-height:100vh;
 }
 .page{display:none}
-.page.active{display:block;animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
+.page.active{display:block}
+.page.enter{animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 .script{
@@ -342,10 +343,6 @@ h2{
 .intro-card{display:none}
 .intro-card.show{display:block;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
 
-/* ============ YouTube 歌曲卡 ============ */
-.song-title{text-align:center;font-family:"Noto Serif TC",serif;font-weight:700;color:var(--red-deep);margin-bottom:12px;letter-spacing:.08em}
-.yt{position:relative;width:100%;height:210px;border-radius:12px;overflow:hidden;background:#000}
-.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 /* ============ 拍立得照片 + 信 ============ */
 .instax{
@@ -524,7 +521,7 @@ textarea:focus{border-color:var(--gold)}
 <main class="app">
 
   <!-- ========== 第 0 頁：禮物盒 → 歌 → 信 → 猜猜看 ========== -->
-  <section class="page active" id="p-intro">
+  <section class="page active enter" id="p-intro">
     <div class="script">Merry Christmas</div>
     <p class="gift-from" id="giftFrom"></p>
 
@@ -536,12 +533,6 @@ textarea:focus{border-color:var(--gold)}
         <div class="box"></div>
       </div>
       <div class="tap-hint" id="tapHint"></div>
-    </div>
-
-    <!-- YouTube 歌曲卡（沒設定 YouTube 就不會出現） -->
-    <div class="card intro-card" id="songCard">
-      <div class="song-title" id="songTitle"></div>
-      <div class="yt"><div id="ytPlayer"></div></div>
     </div>
 
     <!-- 信 -->
@@ -660,7 +651,6 @@ const state = { color: null, case: null, film: CONFIG.film.start, note: "", gues
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const YT_ON = !!(CONFIG.youtube && CONFIG.youtube.id);
 let giftOpened = false;
 
 /* ---- 星空、雪花、燈串 ---- */
@@ -731,51 +721,32 @@ function burst(container, bottomPx, count){
   }
 }
 
-/* ---- YouTube 播放器（必須看得到才播放）---- */
-let ytPlayer = null, ytReady = false, ytWant = false, ytAutoDone = false;
-function ytPlay(){ ytWant = true; if (ytReady) { try { ytPlayer.playVideo(); } catch (e) {} } }
-function ytPause(){ ytWant = false; if (ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} } }
-if (YT_ON) {
-  $("songTitle").textContent = CONFIG.youtube.title;
-  window.onYouTubeIframeAPIReady = () => {
-    ytPlayer = new YT.Player("ytPlayer", {
-      videoId: CONFIG.youtube.id,
-      width: "100%", height: "100%",
-      playerVars: { start: CONFIG.youtube.start || 0, playsinline: 1, rel: 0 },
-      events: { onReady: () => { ytReady = true; if (ytWant) ytPlayer.playVideo(); } },
-    });
-  };
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-  // 播放器超過一半出現在畫面上時，自動播放一次
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting && en.intersectionRatio >= 0.5 && giftOpened && !ytAutoDone) {
-          ytAutoDone = true; ytPlay();
-        }
-      });
-    }, { threshold: [0.5] }).observe($("songCard"));
-  }
-} else {
-  $("songCard").remove();
-}
-
-/* ---- 內建音樂盒：《平安夜》（Franz Gruber, 1818，公版）---- */
+/* ---- 背景音樂盒（公版聖誕歌，程式即時合成，換頁不中斷）---- */
 const Music = (() => {
-  const E = 0.26; // 一個八分音符幾秒（數字越大越慢）
-  const melody = [
-    [67,3],[69,1],[67,2],[64,6],  [67,3],[69,1],[67,2],[64,6],
-    [74,4],[74,2],[71,6],         [72,4],[72,2],[67,6],
-    [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
-    [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
-    [74,4],[74,2],[77,3],[74,1],[71,2],  [72,6],[76,6],
-    [72,3],[67,1],[64,2],[67,3],[65,1],[62,2],  [60,12],
+  // E：一個八分音符幾秒（越大越慢）；bar：一小節幾個八分音符
+  // melody：[MIDI 音高, 長度(八分音符數)]；chords：每小節的和弦
+  const SONGS = [
+    { name: "Silent Night (Gruber, 1818)", E: 0.26, bar: 6,
+      melody: [
+        [67,3],[69,1],[67,2],[64,6],  [67,3],[69,1],[67,2],[64,6],
+        [74,4],[74,2],[71,6],         [72,4],[72,2],[67,6],
+        [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
+        [69,4],[69,2],[72,3],[71,1],[69,2],  [67,3],[69,1],[67,2],[64,6],
+        [74,4],[74,2],[77,3],[74,1],[71,2],  [72,6],[76,6],
+        [72,3],[67,1],[64,2],[67,3],[65,1],[62,2],  [60,12],
+      ],
+      chords: "C C C C G G C C F F C C F F C C G G C C C G C C".split(" ") },
+    { name: "Jingle Bells (Pierpont, 1857)", E: 0.17, bar: 8,
+      melody: [
+        [76,2],[76,2],[76,4],  [76,2],[76,2],[76,4],  [76,2],[79,2],[72,3],[74,1],  [76,8],
+        [77,2],[77,2],[77,3],[77,1],  [77,2],[76,2],[76,2],[76,1],[76,1],  [76,2],[74,2],[74,2],[76,2],  [74,4],[79,4],
+        [76,2],[76,2],[76,4],  [76,2],[76,2],[76,4],  [76,2],[79,2],[72,3],[74,1],  [76,8],
+        [77,2],[77,2],[77,3],[77,1],  [77,2],[76,2],[76,2],[76,1],[76,1],  [79,2],[79,2],[77,2],[74,2],  [72,8],
+      ],
+      chords: "C C C C F C G G C C C C F C G C".split(" ") },
   ];
-  const chords = "C C C C G G C C F F C C F F C C G G C C C G C C".split(" ");
   const bass = { C: [48, 55], G: [43, 50], F: [41, 48] };
-  let ctx = null, out = null, playing = false, timer = null;
+  let ctx = null, out = null, playing = false, timer = null, song = 0;
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function tone(freq, t, dur, vol, type, dest){
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -786,35 +757,38 @@ const Music = (() => {
     o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  function chime(m, t, dest){
+  function chime(m, t, dest){ // 音樂盒音色
     const f = hz(m);
     tone(f,     t, 1.9, 0.20, "sine", dest);
     tone(f * 2, t, 0.9, 0.07, "sine", dest);
     tone(f * 3, t, 0.35, 0.025, "sine", dest);
   }
-  function playOnce(t0, dest){
+  function playSong(S, t0, dest){
     let t = t0;
-    for (const [m, len] of melody) { chime(m, t, dest); t += len * E; }
-    chords.forEach((c, i) => {
-      const bt = t0 + i * 6 * E;
+    for (const [m, len] of S.melody) { chime(m, t, dest); t += len * S.E; }
+    S.chords.forEach((c, i) => {
+      const bt = t0 + i * S.bar * S.E;
       tone(hz(bass[c][0]), bt, 1.4, 0.07, "triangle", dest);
-      tone(hz(bass[c][1]), bt + 3 * E, 1.0, 0.05, "triangle", dest);
+      tone(hz(bass[c][1]), bt + (S.bar / 2) * S.E, 1.0, 0.05, "triangle", dest);
     });
     return t - t0;
   }
   function loop(){
     if (!playing) return;
-    const len = playOnce(ctx.currentTime + 0.1, out.input);
-    timer = setTimeout(loop, (len + 1.6) * 1000);
+    const len = playSong(SONGS[song], ctx.currentTime + 0.1, out.input);
+    song = (song + 1) % SONGS.length;
+    timer = setTimeout(loop, (len + 1.2) * 1000);
   }
   function start(){
-    if (!CONFIG.music) return;
+    if (!CONFIG.music || playing) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // iPhone：讓靜音鍵開著時也能出聲（iOS 17 以上支援）
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     if (!ctx) ctx = new AC();
     ctx.resume();
     const input = ctx.createGain();
-    const master = ctx.createGain(); master.gain.value = 0.9;
+    const master = ctx.createGain(); master.gain.value = CONFIG.musicVolume ?? 0.9;
     const delay = ctx.createDelay(); delay.delayTime.value = 0.3;
     const fb = ctx.createGain(); fb.gain.value = 0.3;
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400;
@@ -825,7 +799,7 @@ const Music = (() => {
     out = { input, master };
     playing = true;
     loop();
-    $("musicBtn").classList.add("show");
+    if (CONFIG.showMusicButton) $("musicBtn").classList.add("show");
     $("musicBtn").classList.remove("off");
   }
   function stop(){
@@ -856,9 +830,9 @@ $("musicBtn").onclick = () => Music.toggle();
     if (giftOpened) return;
     giftOpened = true;
     stage.classList.add("open");
-    if (!YT_ON) Music.start();
+    Music.start();
     burst(stage, 110, 26);
-    const cards = ["songCard", "introCard", "guessCard"].map($).filter(Boolean);
+    const cards = ["introCard", "guessCard"].map($);
     setTimeout(() => {
       cards.forEach(c => c.classList.add("show"));
       cards[0].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
@@ -1010,11 +984,20 @@ function go(id){
       <div class="row"><span class="k">保護套</span><span class="v">${esc(caseText())}</span></div>
       ${state.note ? `<div class="row"><span class="k">想說的話</span><span class="v" style="font-weight:500">${esc(state.note)}</span></div>` : ""}`;
   }
-  if (id !== "p-intro" && YT_ON) ytPause();   // 離開第一頁時播放器看不到了，所以暫停
+  flipTo(id);
+}
+
+/* ---- 換頁：淡入 ---- */
+function flipTo(id){
+  const from = document.querySelector(".page.active");
+  const to = $(id);
+  if (!from || from === to) return;
   document.body.classList.toggle("day", id !== "p-intro");
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  $(id).classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  from.classList.remove("active", "enter");
+  to.classList.remove("enter");
+  void to.offsetWidth;            // 讓淡入動畫每次都重新播放
+  to.classList.add("active", "enter");
+  window.scrollTo(0, 0);
 }
 
 /* ---- 送出：寄到 Gmail（使用 FormSubmit 免費服務）---- */
